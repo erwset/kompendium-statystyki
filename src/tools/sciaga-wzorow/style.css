@@ -1,0 +1,139 @@
+/* Ściąga wzorów — jedna kolumna, działa od 384 px; kolory z tokenów (motyw jasny i ciemny). */
+.sw {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 0 24px;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sw-title { margin: 0 0 6px; font-size: 1.4rem; }
+.sw-lead { margin: 0 0 var(--gap); line-height: 1.5; }
+.sw-muted { color: var(--ink-muted); margin: 4px 0; line-height: 1.45; }
+.sw-warn {
+  margin: var(--gap) 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--c-orange);
+  background: var(--panel-2);
+  border-radius: var(--radius);
+}
+
+.sw-loading { margin: 0 0 var(--gap); }
+.sw-progress { width: 100%; height: 12px; accent-color: var(--c-blue); }
+
+.sw-controls {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 8px;
+}
+.sw-label { display: block; font-weight: 600; margin: 0 0 4px; }
+.sw-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; min-width: 0; }
+
+.sw-input {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 16px; /* telefon nie powiększa strony przy pisaniu */
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+}
+
+.sw-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.sw-btn:disabled { opacity: 0.55; cursor: default; }
+.sw-mode[aria-pressed='true'] {
+  background: var(--c-blue);
+  border-color: var(--c-blue);
+  color: var(--bg);
+  font-weight: 600;
+}
+.sw-btn:focus-visible,
+.sw-input:focus-visible,
+.sw-lesson-link:focus-visible,
+.sw-more a:focus-visible,
+.sw-tex:focus-visible,
+.sw-part-head:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.sw-summary { margin: 8px 0; color: var(--ink-muted); }
+
+.sw-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--gap); }
+.sw-chip { padding: 6px 10px; }
+
+.sw-part {
+  margin: 0 0 var(--gap);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  min-width: 0;
+  scroll-margin-top: 150px;
+}
+.sw-part-head {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 10px var(--gap);
+  min-height: 44px;
+  line-height: 1.4;
+  border-left: 4px solid var(--c-blue);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.sw-part-count { font-weight: 400; font-size: 0.95rem; }
+
+.sw-lesson {
+  padding: 8px var(--gap) 4px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+.sw-lesson-head { margin: 4px 0 6px; font-size: 1rem; }
+.sw-lesson-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* cel dotyku co najmniej 44 px */
+  padding: 4px 0;
+  color: var(--c-blue);
+  font-weight: 600;
+}
+.sw-off { color: var(--ink-muted); }
+.sw-more { margin: 2px 0 6px; font-size: 0.9rem; }
+.sw-more a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; color: var(--ink-muted); }
+
+.sw-words { margin: 0; }
+.sw-word { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.sw-word:last-child { border-bottom: 0; }
+.sw-name { font-weight: 600; color: var(--c-orange); }
+.sw-dd { margin: 2px 0 0; min-width: 0; }
+.sw-formula { font-size: 1.02rem; }
+.sw-note { margin-top: 2px; color: var(--ink-muted); font-size: 0.9rem; }
+
+.sw-sym { padding: 6px 0; border-bottom: 1px dashed var(--border); min-width: 0; }
+.sw-sym:last-child { border-bottom: 0; }
+.sw-tex { overflow-x: auto; overflow-y: hidden; max-width: 100%; font-family: var(--font-mono); }
+.sw-tex .katex-display { margin: 4px 0; }
+.sw-sym-words { color: var(--ink-muted); font-size: 0.95rem; }
+
+@media (min-width: 760px) {
+  .sw-sym {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+}

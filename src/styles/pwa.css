@@ -1,0 +1,120 @@
+/*
+ * Pasek aplikacji offline (src/shell/pwa.ts): postęp pobierania, „Jest nowa wersja”, „Zainstaluj aplikację”.
+ * Przyklejony do dołu ekranu, nad paskiem gestów (env(safe-area-inset-*)); kolory z tokens.css (oba motywy).
+ */
+.pwa-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 0 max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  /* pojemnik nie łapie dotyku — tylko same paski */
+  pointer-events: none;
+}
+
+.pwa-dock:empty {
+  display: none;
+}
+
+.pwa-row {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 8px 8px 14px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--c-blue);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.22);
+  font: 15px/1.4 var(--font-ui);
+}
+
+.pwa-row--update {
+  border-left-color: var(--c-orange);
+}
+
+.pwa-text {
+  flex: 1 1 170px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pwa-progress {
+  flex: 1 1 100%;
+  width: 100%;
+  height: 8px;
+  margin: 0 6px 4px 0;
+  accent-color: var(--c-blue);
+}
+
+.pwa-progress[hidden] {
+  display: none;
+}
+
+.pwa-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ok);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok);
+  border-radius: var(--radius);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pwa-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.pwa-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pwa-btn--close {
+  padding: 0;
+  width: 44px;
+  color: var(--ink-muted);
+  background: transparent;
+  border-color: transparent;
+  font-size: 18px;
+}
+
+.pwa-btn--close:focus-visible {
+  border-color: var(--field-border);
+}
+
+/*
+ * Telefon i tablet (do 1100 px, układy z player.css): w zakładce „Kroki” pasek Wstecz / Dalej / Odtwórz
+ * jest przypięty do dolnej krawędzi ekranu, a jego wysokość zależy od szerokości i od rozwinięcia „⋯”.
+ * Pasek aplikacji przenosi się wtedy na górę, tuż pod nagłówek, żeby nie zasłaniać przycisków kroków.
+ * Przeglądarka bez :has() pominie tę regułę i zostawi pasek na dole (jak dotąd).
+ */
+@media (max-width: 1100px) {
+  body:has(.tab-kroki:not([hidden]) .steps-bar) .pwa-dock {
+    top: calc(54px + env(safe-area-inset-top));
+    bottom: auto;
+    padding-bottom: 0;
+  }
+}
+
+@media print {
+  .pwa-dock {
+    display: none;
+  }
+}

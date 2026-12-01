@@ -1,0 +1,117 @@
+/**
+ * Lekcja 8.A7 — ściąga (część autora; szablon dopisuje świat bez efektu, założenia i odpowiednik symulacyjny).
+ * Kod Python i SQL to przykłady do skopiowania; liczby w nich (20 błędów, 40 godzin, norma 0,3) to dane przykładu.
+ */
+import type { CardSheetSpec } from '../../engine/testCard';
+
+export const sheet: CardSheetSpec = {
+  words: [
+    { name: 'oczekiwane', formula: 'tempo normy × czas obserwacji', note: 'Czas obserwacji to czas, w którym błąd mógł wystąpić (godziny gry, nie godziny z menu).' },
+    { name: 'szansa k zdarzeń', formula: 'oczekiwane do potęgi k / silnia z k × e do potęgi (−oczekiwane)', note: 'Rozkład Poissona z 3.5. Każdy słupek to poprzedni razy oczekiwane podzielone przez numer słupka.' },
+    { name: 'p jednostronne (czy wzrosło)', formula: 'szansa wyniku lub więcej, czyli suma słupków od wyniku w prawo', note: 'Kierunek ustalony przed zebraniem danych.' },
+    { name: 'p dwustronne', formula: 'suma słupków nie wyższych niż słupek wyniku', note: 'Porównanie wysokości z małą tolerancją (względnie 1e-7), jak w scipy i R. Inna konwencja: podwojony jeden ogon — podaj w raporcie, którą liczono.' },
+    { name: 'miara z dzwonu', formula: '(liczba błędów − oczekiwane) / pierwiastek z oczekiwanych', note: 'Przy kilkunastu zdarzeniach zaniża wartość p; dzwon dopiero przy kilkudziesięciu.' },
+    { name: 'tempo', formula: 'liczba błędów / czas obserwacji', note: 'Przedział dokładny jak w 6.6.' },
+    { name: 'iloraz do normy', formula: 'tempo / tempo normy', note: 'Końce przedziału tempa dzielimy przez normę.' },
+    { name: 'wskaźnik rozproszenia', formula: 'wariancja liczby błędów na gracza / średnia liczba błędów na gracza', note: 'Wariancja przez (liczba graczy − 1). Około 1 dla błędów niezależnych o jednakowym tempie i jednakowym czasie gry; wyraźnie powyżej 1 przy skupieniu u kilku graczy.' },
+  ],
+  symbols: [
+    { tex: 'X \\sim \\mathrm{Poisson}(\\lambda_0 T)', words: 'liczba zdarzeń w czasie T przy tempie normy λ₀ („lambda zero”) ma rozkład Poissona o średniej λ₀ razy T' },
+    { tex: '\\hat{\\lambda} = X / T', words: 'oszacowane tempo (lambda z daszkiem): liczba zdarzeń X podzielona przez czas obserwacji T' },
+  ],
+  english: [
+    { pl: 'test tempa Poissona', en: 'Poisson rate test (exact Poisson test)' },
+    { pl: 'czas obserwacji', en: 'exposure' },
+    { pl: 'tempo', en: 'rate' },
+    { pl: 'nadmierna zmienność', en: 'overdispersion' },
+    { pl: 'wskaźnik rozproszenia', en: 'index of dispersion' },
+    { pl: 'przedział dokładny dla tempa', en: 'exact Poisson interval' },
+    { pl: 'test dokładny', en: 'exact test' },
+  ],
+  python: [
+    {
+      title: 'Test tempa Poissona: p jednostronne i dwustronne, przedział tempa',
+      code: [
+        'import numpy as np',
+        'from scipy.stats import chi2, poisson',
+        '',
+        'k, T, tempo_normy = 20, 40, 0.3',
+        'oczekiwane = tempo_normy * T',
+        'print(oczekiwane)',
+        'print(round(poisson.sf(k - 1, oczekiwane), 4))  # jednostronnie: 20 lub więcej',
+        'slupki = poisson.pmf(np.arange(0, 200), oczekiwane)',
+        'p_dwu = slupki[slupki <= poisson.pmf(k, oczekiwane) * (1 + 1e-7)].sum()',
+        'print(round(p_dwu, 4))  # dwustronnie: słupki nie wyższe',
+        'dol = chi2.ppf(0.025, 2 * k) / 2 / T',
+        'gor = chi2.ppf(0.975, 2 * k + 2) / 2 / T',
+        'print(round(dol, 3), round(gor, 3))  # przedział dokładny dla tempa',
+      ].join('\n'),
+      note: 'Wynik: oczekiwane 12,0; p jednostronne 0,0213; p dwustronne 0,0289; przedział tempa 0,305 … 0,772 na godzinę.',
+    },
+    {
+      title: 'Dzwon i wskaźnik rozproszenia liczby błędów na gracza',
+      code: [
+        'import numpy as np',
+        'from scipy.stats import norm',
+        '',
+        'k, oczekiwane = 20, 12.0',
+        'z = (k - oczekiwane) / np.sqrt(oczekiwane)',
+        'print(round(z, 2), round(2 * norm.sf(abs(z)), 3))  # miara z dzwonu i p dwustronne',
+        'bledy_na_gracza = np.array([3, 1, 2, 2, 0, 4, 2, 1, 3, 2])',
+        'print(round(bledy_na_gracza.var(ddof=1) / bledy_na_gracza.mean(), 2))',
+      ].join('\n'),
+      note: 'Wynik: z = 2,31 i p z dzwonu 0,021 (dokładnie: 0,029); wskaźnik rozproszenia 0,67, czyli bez śladu skupienia u kilku graczy.',
+    },
+  ],
+  sql: [
+    {
+      title: 'Błędy, godziny gry i oczekiwane przy normie w BigQuery (wartość p policz w Pythonie)',
+      code: [
+        'WITH bledy AS (',
+        '  SELECT sesja_id, COUNTIF(typ = \'blad_klienta\') AS liczba_bledow',
+        '  FROM `projekt.stacja.zdarzenia`',
+        '  GROUP BY sesja_id',
+        ')',
+        'SELECT',
+        '  SUM(IFNULL(b.liczba_bledow, 0)) AS bledy,',
+        '  SUM(s.dlugosc_min) / 60 AS godziny_gry,',
+        '  SUM(s.dlugosc_min) / 60 * 0.3 AS oczekiwane',
+        'FROM `projekt.stacja.sesje` AS s',
+        'LEFT JOIN bledy AS b USING (sesja_id)',
+        "WHERE s.build = '1.5';",
+      ].join('\n'),
+      note: 'Błędy zliczamy osobno dla każdej sesji, żeby złączenie nie powielało godzin. Zakładamy, że dlugosc_min to czas samej gry; gdy tabela liczy czas od uruchomienia klienta, odejmij menu i ładowanie (pułapka 2).',
+    },
+    {
+      title: 'Błędy na gracza i wskaźnik rozproszenia w BigQuery',
+      code: [
+        'WITH bledy AS (',
+        '  SELECT sesja_id, COUNTIF(typ = \'blad_klienta\') AS liczba_bledow',
+        '  FROM `projekt.stacja.zdarzenia`',
+        '  GROUP BY sesja_id',
+        '),',
+        'na_gracza AS (',
+        '  SELECT s.uzytkownik, SUM(IFNULL(b.liczba_bledow, 0)) AS bledy',
+        '  FROM `projekt.stacja.sesje` AS s',
+        '  LEFT JOIN bledy AS b USING (sesja_id)',
+        "  WHERE s.build = '1.5'",
+        '  GROUP BY s.uzytkownik',
+        ')',
+        'SELECT VAR_SAMP(bledy) / AVG(bledy) AS wskaznik_rozproszenia',
+        'FROM na_gracza;',
+      ].join('\n'),
+      note: 'Sesja to nie gracz: najpierw sumujemy błędy po graczu, potem liczymy wskaźnik. Ma sens, gdy gracze grali podobnie długo (jak w teście z jednakowym czasem gry).',
+    },
+  ],
+  links: [
+    { label: 'Tabele krzyżowe, odsetki, wskaźniki', lessonId: '1.12' },
+    { label: 'Rozkład Poissona', lessonId: '3.5' },
+    { label: 'Proces Poissona w czasie i przestrzeni', lessonId: '3.6' },
+    { label: 'Przedziały: średnia, odsetek, różnica, tempo', lessonId: '6.6' },
+    { label: 'Niepewność ilorazu', lessonId: '6.13' },
+    { label: 'Test dwumianowy dokładny', lessonId: '8.A5' },
+    { label: 'Test ilorazu temp Poissona', lessonId: '8.B13' },
+    { label: 'Regresja Poissona i uogólnione modele liniowe', lessonId: '9.9' },
+    { label: 'Mapy gęstości', lessonId: '12.2' },
+  ],
+};

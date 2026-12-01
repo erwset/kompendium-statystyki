@@ -1,0 +1,84 @@
+/*
+ * Zmienne wyglądu wspólne dla powłoki i silnika. Motyw wybiera atrybut data-theme na <html>.
+ * Silnik (stage.ts) czyta kolory sceny z tych zmiennych (--c-*), więc każda rola koloru
+ * z typu ColorRole ma tu swoją zmienną w obu motywach.
+ * Paleta danych: niebieski/pomarańczowy (Okabe–Ito) — rozróżnialna przy daltonizmie.
+ */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --panel-2: #eef0f4;
+  --ink: #1b2430;
+  --ink-muted: #5a6474;
+  --border: #d5d9e0;
+  /* obramowanie pól wpisywania: co najmniej 3:1 do tła panelu (WCAG 1.4.11) */
+  --field-border: #7d8796;
+  --focus: #0b5cad;
+  --ok: #0b5cad;
+  --ok-bg: #e3effb;
+  --err: #9c5700;
+  --err-bg: #fdf0df;
+
+  --scene-bg: #fafbfc;
+  --c-blue: #0072b2;
+  --c-orange: #e69f00;
+  --c-blueSoft: #9cc9e6;
+  --c-orangeSoft: #f3d38c;
+  --c-neutral: #aab2bf;
+  --c-muted: #d9dde4;
+  --c-ink: #1b2430;
+  --c-grid: #d5d9e0;
+  --c-floor: #e9ecf1;
+  --c-accent: #7b3fb5;
+  --c-highlight: #111827;
+  /* lampka nad klockiem (BlockItem.glow): jasny środek i ciemniejsza poświata, widoczne na jasnym tle */
+  --c-glow: #ffd21f;
+  --c-glow-halo: #b06a00;
+  /* odcienie dla TEKSTU podpisów sceny (LabelItem.color): barwa roli bywa za jasna na literach */
+  --t-orange: #9c5700;
+  --t-neutral: #5a6474;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #12161c;
+  --panel: #1a2029;
+  --panel-2: #222a35;
+  --ink: #e6eaf0;
+  --ink-muted: #9aa5b5;
+  --border: #323c4a;
+  --field-border: #6b7686;
+  --focus: #7cc4f5;
+  --ok: #7cc4f5;
+  --ok-bg: #173048;
+  --err: #f2b25c;
+  --err-bg: #3a2a12;
+
+  --scene-bg: #151a21;
+  --c-blue: #56b4e9;
+  --c-orange: #f0a92e;
+  --c-blueSoft: #2f5f7d;
+  --c-orangeSoft: #7d5a1c;
+  --c-neutral: #6d7786;
+  --c-muted: #333c49;
+  --c-ink: #e6eaf0;
+  --c-grid: #323c4a;
+  --c-floor: #1d242e;
+  --c-accent: #c79bf2;
+  --c-highlight: #ffffff;
+  --c-glow: #fff1a8;
+  --c-glow-halo: #ffd21f;
+  --t-orange: var(--c-orange);
+  --t-neutral: #9aa5b5;
+}
+
+:root {
+  --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  --radius: 8px;
+  --gap: 12px;
+  --toc-width: 300px;
+  --card-width: 420px;
+}

@@ -1,0 +1,413 @@
+/* Podstawy: typografia, przyciski, pola, dymki. Kolory wyłącznie ze zmiennych z tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+#app {
+  height: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+p {
+  margin: 0 0 0.6em;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+a {
+  color: var(--focus);
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+code {
+  background: var(--panel-2);
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--panel);
+  text-align: center;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── przyciski ── */
+
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--panel-2);
+  border-color: var(--ink-muted);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--focus);
+  border-color: var(--focus);
+  color: var(--panel);
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--focus);
+  border-color: var(--focus);
+  filter: brightness(1.12);
+}
+
+.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn-small {
+  min-height: 28px;
+  padding: 2px 9px;
+  font-size: 0.9em;
+}
+
+.btn[aria-pressed='true'] {
+  background: var(--ok-bg);
+  border-color: var(--focus);
+}
+
+.icon {
+  font-size: 1.05em;
+  line-height: 1;
+}
+
+/* ── pola ── */
+
+.field {
+  min-height: 34px;
+  padding: 4px 9px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+select.field {
+  padding-right: 4px;
+}
+
+input[type='range'] {
+  accent-color: var(--focus);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--focus);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.small {
+  font-size: 0.88em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── tekst ze znakowaniem ── */
+
+.rich p {
+  margin: 0 0 0.55em;
+}
+
+.rich p:last-child {
+  margin-bottom: 0;
+}
+
+a.term {
+  color: inherit;
+  text-decoration: underline dotted var(--focus);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+a.term:hover {
+  color: var(--focus);
+}
+
+/* ── dymki (terminy słownika, pozycje spisu treści) ── */
+
+.tip {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  /* na telefonie (384 px) dymek nie może być szerszy niż ekran bez marginesów */
+  max-width: min(340px, calc(100vw - 16px));
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.16);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  pointer-events: none;
+  white-space: pre-line;
+}
+
+.tip strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.tip .tip-more {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85em;
+}
+
+.tip .tip-en {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+/* ── znaczki poziomu i 3D ── */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1;
+  color: var(--ink-muted);
+  background: var(--panel);
+  white-space: nowrap;
+}
+
+.badge-3d {
+  border-color: var(--focus);
+  color: var(--focus);
+}
+
+/* ── telefon i tablet: długie słowa, szerokie elementy, dotyk ── */
+
+/* Długie słowa (nazwy kolumn, adresy) łamią się, zamiast rozpychać wąski ekran w bok. */
+body {
+  overflow-wrap: break-word;
+}
+
+/*
+ * Ramka przewijana w bok: szeroka tabela albo wzór przewija się we własnym pudełku,
+ * a strona przy 384 px nigdy nie przewija się w bok.
+ */
+.scroll-x {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+
+/* wzory KaTeX w trybie wyświetlania (ściąga): ta sama ramka; odstęp, żeby indeksy nie były ucinane */
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 3px 0;
+  overscroll-behavior-x: contain;
+}
+
+/*
+ * Urządzenia dotykowe (palec zamiast myszy): cel dotyku co najmniej 44 px, pola z czcionką
+ * co najmniej 16 px (Chrome nie powiększa wtedy strony przy wpisywaniu), duży uchwyt suwaka.
+ */
+@media (pointer: coarse) {
+  .btn,
+  .btn-small {
+    min-height: 44px;
+  }
+
+  .btn-small {
+    padding: 4px 12px;
+  }
+
+  .field,
+  select,
+  textarea,
+  input[type='text'],
+  input[type='number'],
+  input[type='search'],
+  input:not([type]) {
+    min-height: 44px;
+    font-size: max(16px, 1em);
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* suwak: tor 8 px, uchwyt 28 px, a całe pole dotyku 44 px wysokości (podwójny suwak ma własny wygląd) */
+  input[type='range']:not(.dual-input) {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 44px;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  input[type='range']:not(.dual-input)::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border);
+  }
+
+  input[type='range']:not(.dual-input)::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -10px;
+    border: 3px solid var(--panel);
+    border-radius: 50%;
+    background: var(--focus);
+    box-shadow: 0 0 0 1px var(--focus);
+  }
+
+  input[type='range']:not(.dual-input)::-moz-range-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border);
+  }
+
+  input[type='range']:not(.dual-input)::-moz-range-progress {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--focus);
+  }
+
+  input[type='range']:not(.dual-input)::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border: 3px solid var(--panel);
+    border-radius: 50%;
+    background: var(--focus);
+    box-shadow: 0 0 0 1px var(--focus);
+  }
+
+  input[type='range']:not(.dual-input):focus-visible {
+    outline: none;
+  }
+
+  input[type='range']:not(.dual-input):focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  input[type='range']:not(.dual-input):focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+/* ── ograniczenie animacji ── */
+
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.001s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001s !important;
+  scroll-behavior: auto !important;
+}

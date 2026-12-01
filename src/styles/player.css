@@ -1,0 +1,1643 @@
+/* Odtwarzacz lekcji: nagłówek, zakładki, kroki, karta, żywy wzór, suwaki, piaskownica, pułapki, ściąga. */
+
+.lesson {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+.lesson-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 10px 16px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.lesson-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-bottom: 8px;
+}
+
+.lesson-title {
+  font-size: 1.12rem;
+}
+
+.lesson-num {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--ok-bg);
+  color: var(--focus);
+  font-size: 0.92em;
+}
+
+.lesson-question {
+  margin-top: 2px;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lesson-question p {
+  display: inline;
+}
+
+/* ── zakładki ── */
+
+.tabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+
+.tab {
+  padding: 8px 13px 7px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--ink);
+  background: var(--panel-2);
+}
+
+.tab[aria-selected='true'],
+.tab[aria-current='page'] {
+  color: var(--focus);
+  border-bottom-color: var(--focus);
+}
+
+.tabs-small .tab {
+  padding: 5px 11px 4px;
+  font-size: 0.92rem;
+}
+
+.lesson-body {
+  min-height: 0;
+  position: relative;
+}
+
+.tab-panel {
+  height: 100%;
+  min-height: 0;
+  padding: 12px;
+}
+
+/* ── kroki ── */
+
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--card-width);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--gap);
+  height: 100%;
+  min-height: 0;
+}
+
+.steps-scene {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.steps-card {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  padding: 14px 10px 18px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.steps-bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  flex-wrap: wrap;
+}
+
+.bar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-right {
+  margin-left: auto;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.speed-field {
+  min-height: 30px;
+}
+
+.steps-next {
+  min-width: 100px;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.dot.is-visited {
+  border-color: var(--focus);
+  color: var(--focus);
+}
+
+.dot.is-current {
+  background: var(--focus);
+  border-color: var(--focus);
+  color: var(--panel);
+  font-weight: 700;
+}
+
+.dot:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.dot:hover:not(:disabled):not(.is-current) {
+  background: var(--panel-2);
+}
+
+.seed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seed-label {
+  color: var(--ink-muted);
+  font-size: 0.88em;
+}
+
+.seed-field {
+  width: 78px;
+  min-height: 28px;
+  padding: 2px 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── karta kroku ── */
+
+.card-kicker {
+  margin: 0 0 2px;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.card-title {
+  margin-bottom: 12px;
+  font-size: 1.18rem;
+}
+
+.card-question {
+  margin: 6px 0 14px;
+  font-size: 1.12rem;
+  line-height: 1.5;
+}
+
+.card-block {
+  margin-bottom: 12px;
+}
+
+.card-block > h4 {
+  margin-bottom: 3px;
+  color: var(--focus);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card-live {
+  transition: opacity 0.25s;
+}
+
+/* w trakcie animacji kroku nie zdradzamy wyniku */
+.card-live.is-pending {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card-slot:empty {
+  display: none;
+}
+
+.card-controls,
+.card-done {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.card-done-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gate-input {
+  margin: 12px 0;
+}
+
+.gate-actions {
+  margin-bottom: 10px;
+}
+
+/* ── żywy wzór słowny ── */
+
+.formulas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.formula {
+  padding: 10px 10px 8px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--focus);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+
+.f-line {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  justify-content: start;
+  align-items: stretch;
+  column-gap: 2px;
+}
+
+.f-break {
+  display: none;
+}
+
+/*
+ * Wzór za długi na jedną linię: „nazwa wyniku =" zostaje w pierwszym wierszu, a pod spodem
+ * kolumny wyrażenia (nazwa nad liczbą), które w razie potrzeby zawijają się w całości.
+ */
+.f-line.is-wrapped {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 3px;
+}
+
+.f-line.is-wrapped .f-break {
+  display: block;
+  flex-basis: 100%;
+  height: 0;
+}
+
+/*
+ * Kawałek wzoru, którego zawijanie nie rozrywa (formulaChunks: znak działania + nawiasy + składnik).
+ * W jednej linii nie istnieje dla układu (kolumny stoją wprost w siatce), po zawinięciu to nierozrywalny wiersz kolumn.
+ */
+.f-chunk {
+  display: contents;
+}
+
+.f-line.is-wrapped .f-chunk {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 3px;
+}
+
+/* linia zaczynająca się wewnątrz nawiasu: wcięcie */
+.f-line.is-wrapped .f-chunk.is-cont {
+  margin-left: 1.4em;
+}
+
+.f-line.is-wrapped .f-head,
+.f-line.is-wrapped .f-op-first {
+  grid-template-rows: auto;
+}
+
+/* nazwa wyniku ma po zawinięciu cały pierwszy wiersz dla siebie */
+.f-line.is-wrapped .f-head .f-label {
+  max-width: none;
+}
+
+.f-line.is-wrapped .f-head .f-num,
+.f-line.is-wrapped .f-op-first .f-num {
+  display: none;
+}
+
+/* jedna kolumna wzoru: nazwa nad liczbą; kolumny w wierszu mają wspólną wysokość */
+.f-cell {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  row-gap: 3px;
+  padding: 2px 3px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.f-label {
+  align-self: end;
+  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.22;
+}
+
+.f-line.is-wrapped .f-label {
+  max-width: 9.5em;
+}
+
+.f-num {
+  font-size: 1.08rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-radius: 4px;
+  padding: 0 3px;
+}
+
+.f-head {
+  padding-left: 0;
+}
+
+.f-head .f-label {
+  font-weight: 700;
+}
+
+.f-op {
+  padding-left: 0;
+  padding-right: 0;
+  color: var(--ink-muted);
+}
+
+.f-op .f-num {
+  padding: 0;
+}
+
+.f-tail {
+  padding-right: 0;
+}
+
+.f-op .f-label,
+.f-op .f-num {
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.f-op-wide {
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+.f-op-wide .f-label,
+.f-op-wide .f-num {
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+.f-term {
+  background: var(--panel);
+  border-color: var(--border);
+}
+
+.f-result-num {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--ok-bg);
+  color: var(--ink);
+  font-size: 1.14rem;
+}
+
+.f-cell[data-tag] {
+  cursor: pointer;
+  border-bottom: 2px solid var(--focus);
+}
+
+.f-cell[data-tag]:hover,
+.f-cell[data-tag].is-lit,
+.readout[data-tag]:hover,
+.readout[data-tag].is-lit {
+  background: var(--ok-bg);
+  border-color: var(--focus);
+}
+
+.f-note {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+
+@keyframes flash-number {
+  0% {
+    background: var(--c-orangeSoft);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.is-flash {
+  animation: flash-number 0.7s ease-out;
+}
+
+/* ── kluczowe liczby ── */
+
+.readouts {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+}
+
+.readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+
+.readout[data-tag] {
+  cursor: pointer;
+  border-left: 3px solid var(--focus);
+}
+
+.readout-label {
+  font-size: 0.88rem;
+}
+
+.readout-value {
+  margin: 0;
+  border-radius: 4px;
+  padding: 0 3px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.readout.is-strong {
+  border-color: var(--focus);
+}
+
+.readout.is-strong .readout-value {
+  font-size: 1.12rem;
+}
+
+/* ── suwaki, przełączniki, listy ── */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.ctl {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.ctl-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ctl-label {
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ctl-value {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ctl-range {
+  display: block;
+  width: 100%;
+  margin: 3px 0 0;
+}
+
+.ctl-help {
+  margin: 1px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.ctl-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* przełącznik: tor z gałką zamiast zwykłego pola wyboru */
+input[type='checkbox'].ctl-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+  border: 1px solid var(--ink-muted);
+  border-radius: 10px;
+  background: var(--panel-2);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+input[type='checkbox'].ctl-switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  transition: transform 0.15s;
+}
+
+input[type='checkbox'].ctl-switch:checked {
+  background: var(--focus);
+  border-color: var(--focus);
+}
+
+input[type='checkbox'].ctl-switch:checked::before {
+  transform: translateX(14px);
+  background: var(--panel);
+}
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.seg-item {
+  position: relative;
+  cursor: pointer;
+}
+
+.seg-item span {
+  display: block;
+  padding: 4px 11px;
+  font-size: 0.88rem;
+  border-right: 1px solid var(--border);
+}
+
+.seg-item:last-child span {
+  border-right: 0;
+}
+
+.seg-item input:checked + span {
+  background: var(--focus);
+  color: var(--panel);
+  font-weight: 600;
+}
+
+.seg-item input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* ── scena sterowana suwakami (piaskownica, pułapka, zadanie) ── */
+
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--card-width);
+  gap: var(--gap);
+  height: 100%;
+  min-height: 0;
+}
+
+.demo-scene {
+  min-width: 0;
+  min-height: 0;
+}
+
+.demo-panel {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  padding: 12px 8px 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.demo-intro {
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+
+.demo-actions {
+  margin: 10px 0;
+}
+
+.demo-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.demo-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.demo-progress {
+  flex: 1 1 auto;
+  height: 10px;
+  accent-color: var(--focus);
+}
+
+.demo-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── lista boczna (pułapki, zadania) ── */
+
+/*
+ * Lista pułapek / zadań leży NAD treścią jako pasek, nie w kolumnie obok. Boczna kolumna zabierała
+ * 250 px szerokości i przy oknie 1440 px scena pokazu kurczyła się do ok. 400 px — za mało na
+ * czytelny wykres z podpisami.
+ */
+.traps,
+.tasks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--gap);
+  height: 100%;
+  min-height: 0;
+}
+
+.side-list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px;
+}
+
+.side-item {
+  /* pozycje dzielą wiersz po równo; gdy jest ich dużo, zawijają się do następnego */
+  flex: 1 1 170px;
+  max-width: 320px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.side-item:hover {
+  border-color: var(--ink-muted);
+}
+
+.side-item[aria-selected='true'] {
+  border-color: var(--focus);
+  background: var(--ok-bg);
+}
+
+.side-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--panel);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.side-item.is-done .side-num,
+.side-item.is-hinted .side-num {
+  border-color: var(--focus);
+  color: var(--focus);
+}
+
+.side-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+
+.side-kind {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+/* ── pułapki ── */
+
+.trap-detail {
+  display: grid;
+  grid-template-rows: auto minmax(500px, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.trap-text {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.trap-text h3 {
+  margin-bottom: 8px;
+  font-size: 1.1rem;
+}
+
+.trap-claim {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--err);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--err-bg);
+  font-style: italic;
+}
+
+.trap-claim-label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--err);
+  font-size: 0.74rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.trap-watch {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--ok-bg);
+}
+
+.trap-watch .rich,
+.trap-watch .rich p {
+  display: inline;
+}
+
+.trap-fix {
+  margin: 10px 0 0;
+  font-size: 0.94rem;
+}
+
+.trap-fix-soon {
+  color: var(--ink-muted);
+}
+
+.trap-demo {
+  min-height: 500px;
+}
+
+/* ── ściąga ── */
+
+.tab-sciaga {
+  overflow-y: auto;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 940px;
+  margin: 0 auto;
+}
+
+.sheet-block {
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.sheet-block > h3 {
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.sheet-words {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.word {
+  padding: 8px 12px;
+  border-left: 3px solid var(--focus);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--panel-2);
+}
+
+.word dt {
+  font-weight: 700;
+}
+
+.word dd {
+  margin: 0;
+}
+
+.word-formula {
+  font-size: 1.02rem;
+}
+
+.word-note {
+  margin-top: 2px;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.sheet-symbols {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.sym {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sym:last-child {
+  border-bottom: 0;
+}
+
+.sym-tex {
+  overflow-x: auto;
+}
+
+.sym-words {
+  color: var(--ink-muted);
+}
+
+.sheet-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.sheet-table th,
+.sheet-table td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.sheet-table th {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.code-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.code {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px 5px 12px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.code-title {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.code-pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.code-pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.code-note {
+  padding: 6px 12px 8px;
+  border-top: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.sheet-links {
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* ── węższe okna: kolumny pod sobą ── */
+
+@media (max-width: 1100px) {
+  .lesson-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .lesson-titles {
+    padding-bottom: 2px;
+  }
+
+  .tabs {
+    overflow-x: auto;
+  }
+
+  .tab-panel {
+    overflow-y: auto;
+  }
+
+  .steps,
+  .demo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    height: auto;
+  }
+
+  .steps-scene,
+  .demo-scene {
+    grid-column: 1;
+    grid-row: auto;
+    height: 56vh;
+    min-height: 300px;
+  }
+
+  .steps-card,
+  .steps-bar {
+    grid-column: 1;
+    grid-row: auto;
+    overflow: visible;
+  }
+
+  .steps-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+  }
+
+  .demo-panel {
+    overflow: visible;
+  }
+
+  .traps,
+  .tasks {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .side-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .trap-detail {
+    overflow: visible;
+  }
+}
+
+/* ════════════ telefon i tablet ════════════ */
+
+/*
+ * Trzy układy poniżej 1100 px szerokości:
+ *   stos      — telefon i tablet pionowo: scena u góry (ok. 40% wysokości ekranu), pod nią karta
+ *               przewijana osobno, pasek kroków przypięty do dołu ekranu;
+ *   poziomo   — telefon poziomo (mało wysokości): scena po lewej, karta po prawej, każda przewija się sama;
+ *   zwarty pasek — telefon: na pasku tylko Wstecz / Dalej / Odtwórz i „⋯”, który rozwija kropki
+ *               kroków, prędkość, ziarno i widok domyślny.
+ * Na komputerze (szerzej niż 1100 px) żadna z tych reguł nie działa.
+ */
+
+/* przycisk „⋯” i licznik odtwarzania istnieją tylko w zwartym pasku */
+.bar-more,
+.bar-count {
+  display: none;
+}
+
+/* przewijane zakładki: odstęp od paska gestów na dole (na komputerze env(...) = 0) */
+.tab-pulapki,
+.tab-zadania,
+.tab-sciaga {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 1100px) {
+  .lesson-head,
+  .lesson-titles,
+  .tabs {
+    min-width: 0;
+  }
+
+  /* zakładki przewijane w bok (bez paska przewijania, który zasłaniałby podkreślenie) */
+  .tabs {
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* wzór dłuższy niż karta: przewija się we własnej ramce, karta zostaje na miejscu */
+  .formula {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .rich,
+  .card-title,
+  .trap-text h3 {
+    overflow-wrap: anywhere;
+  }
+
+  .sym {
+    min-width: 0;
+  }
+}
+
+/* ── stos: telefon i tablet pionowo ── */
+
+@media (max-width: 1100px) and (min-height: 561px), (max-width: 1100px) and (orientation: portrait) {
+  .tab-kroki,
+  .tab-piaskownica {
+    overflow: hidden;
+  }
+
+  .tab-kroki {
+    padding-bottom: 0;
+  }
+
+  .tab-piaskownica {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max(200px, 40vh) minmax(0, 1fr) auto;
+    grid-template-rows: max(200px, 40svh) minmax(0, 1fr) auto;
+    gap: 8px;
+    height: 100%;
+  }
+
+  .steps-scene {
+    grid-row: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .steps-card {
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* pasek kroków na całą szerokość, przyklejony do dolnej krawędzi ekranu */
+  .steps-bar {
+    grid-row: 3;
+    position: static;
+    margin: 0 -12px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  /* piaskownica: scena u góry zostaje na miejscu, suwaki przewijają się pod nią */
+  .tab-piaskownica > .demo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max(200px, 40vh) minmax(0, 1fr);
+    grid-template-rows: max(200px, 40svh) minmax(0, 1fr);
+    gap: 8px;
+    height: 100%;
+  }
+
+  .tab-piaskownica > .demo > .demo-scene {
+    height: auto;
+    min-height: 0;
+  }
+
+  .tab-piaskownica > .demo > .demo-panel {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /*
+   * Pokaz pułapki i scena zadania leżą w przewijanej stronie: scena przykleja się u góry,
+   * a suwaki przewijają się pod nią — przesuwając suwak, widać, co się dzieje na scenie.
+   */
+  .trap-detail {
+    grid-template-rows: auto auto;
+  }
+
+  .trap-demo {
+    min-height: 0;
+  }
+
+  .trap-demo .demo-scene,
+  .task-demo .demo-scene {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    height: max(220px, 38vh);
+    height: max(220px, 38svh);
+    min-height: 0;
+    background: var(--bg);
+  }
+}
+
+/* ── telefon poziomo: scena po lewej, tekst po prawej ── */
+
+@media (max-width: 1100px) and (max-height: 560px) and (orientation: landscape) {
+  .lesson-head {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 4px 12px 0;
+  }
+
+  .lesson-titles {
+    padding-bottom: 6px;
+  }
+
+  .lesson-title {
+    overflow: hidden;
+    font-size: 0.98rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lesson-question {
+    display: none;
+  }
+
+  .tabs {
+    flex: 0 1 auto;
+  }
+
+  .tab {
+    padding: 6px 9px 5px;
+    font-size: 0.92rem;
+  }
+
+  .tab-panel {
+    padding: 6px;
+  }
+
+  .tab-pulapki,
+  .tab-zadania,
+  .tab-sciaga,
+  .tab-piaskownica {
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .tab-kroki,
+  .tab-piaskownica {
+    overflow: hidden;
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 6px;
+    height: 100%;
+  }
+
+  .steps-scene {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .steps-card {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px 6px 12px 10px;
+  }
+
+  .steps-bar {
+    grid-column: 2;
+    grid-row: 2;
+    position: static;
+  }
+
+  .tab-piaskownica > .demo {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 6px;
+    height: 100%;
+  }
+
+  .tab-piaskownica > .demo > .demo-scene {
+    height: auto;
+    min-height: 0;
+  }
+
+  .tab-piaskownica > .demo > .demo-panel {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .trap-detail {
+    grid-template-rows: auto auto;
+  }
+
+  .trap-demo {
+    min-height: 0;
+  }
+
+  /* pokaz pułapki i scena zadania: obok siebie, na prawie całą wysokość ekranu */
+  .trap-demo .demo,
+  .task-demo .demo {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 6px;
+    height: max(240px, calc(100vh - 110px));
+    height: max(240px, calc(100svh - 110px));
+  }
+
+  .trap-demo .demo-scene,
+  .task-demo .demo-scene {
+    height: auto;
+    min-height: 0;
+  }
+
+  .trap-demo .demo-panel,
+  .task-demo .demo-panel {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ── telefon pionowo ── */
+
+@media (max-width: 600px) {
+  .lesson-head {
+    gap: 0;
+    padding: 6px 10px 0;
+  }
+
+  .lesson-titles {
+    padding-bottom: 4px;
+  }
+
+  /* tytuł najwyżej w dwóch wierszach; pytanie lekcji jest na karcie „Pytanie” w krokach */
+  .lesson-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 1rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .lesson-question {
+    display: none;
+  }
+
+  .tabs {
+    margin: 0 -10px;
+    padding: 0 4px;
+  }
+
+  .tab {
+    padding: 8px 9px 7px;
+    font-size: 0.93rem;
+  }
+
+  .tab-panel {
+    padding: 8px;
+  }
+
+  .tab-kroki {
+    padding-bottom: 0;
+  }
+
+  .tab-pulapki,
+  .tab-zadania,
+  .tab-sciaga,
+  .tab-piaskownica {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .steps,
+  .tab-piaskownica > .demo {
+    gap: 6px;
+  }
+
+  .steps-bar {
+    margin: 0 -8px;
+  }
+
+  .steps-card {
+    padding: 12px 6px 14px 12px;
+  }
+
+  .card-title {
+    margin-bottom: 8px;
+    font-size: 1.08rem;
+  }
+
+  .card-question {
+    font-size: 1.04rem;
+  }
+
+  .demo-panel {
+    padding: 10px 6px 12px 10px;
+  }
+
+  .trap-text,
+  .sheet-block {
+    padding: 12px;
+  }
+
+  .sheet-head {
+    flex-wrap: wrap;
+  }
+
+  /* symbol i jego czytanie słowami: pod sobą zamiast w dwóch kolumnach */
+  .sym {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .code-head {
+    padding-left: 10px;
+  }
+
+  .code-title {
+    min-width: 0;
+  }
+
+  .code-pre {
+    padding: 8px 10px;
+    font-size: 0.82rem;
+  }
+
+  .sheet-table th,
+  .sheet-table td {
+    padding: 5px 6px;
+  }
+}
+
+/* ── zwarty pasek kroków (telefon pionowo i poziomo) ── */
+
+@media (max-width: 600px), (max-width: 1100px) and (max-height: 560px) and (orientation: landscape) {
+  .steps-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  /* przyciski główne zawsze w dolnym wierszu; rozwinięte „⋯” pojawia się nad nimi */
+  .bar-main {
+    order: 3;
+    flex: 1 1 100%;
+    gap: 6px;
+  }
+
+  .bar-main > .btn {
+    flex: none;
+  }
+
+  .bar-main > .steps-next {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .bar-label {
+    display: none;
+  }
+
+  .bar-count {
+    display: inline;
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar-count:empty {
+    display: none;
+  }
+
+  .bar-more {
+    display: inline-flex;
+  }
+
+  .steps-bar:not(.is-more-open) > .dots,
+  .steps-bar:not(.is-more-open) > .bar-right {
+    display: none;
+  }
+
+  /* kropki kroków: jeden wiersz przewijany w bok */
+  .steps-bar > .dots {
+    order: 1;
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    padding: 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .steps-bar > .dots > li {
+    flex: none;
+  }
+
+  .steps-bar > .bar-right {
+    order: 2;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+}
+
+/* ── dotyk: cele co najmniej 44 px ── */
+
+@media (pointer: coarse) {
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .dot {
+    width: 44px;
+    height: 44px;
+    font-size: 0.86rem;
+  }
+
+  .speed-field,
+  .seed-field {
+    min-height: 44px;
+  }
+
+  .seed-field {
+    width: 96px;
+  }
+
+  .side-item {
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .seg-item span {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 14px;
+  }
+
+  .ctl-toggle-label {
+    min-height: 44px;
+  }
+
+  .readout[data-tag] {
+    align-items: center;
+    min-height: 44px;
+  }
+
+  input[type='checkbox'].ctl-switch {
+    width: 48px;
+    height: 28px;
+    border-radius: 14px;
+  }
+
+  input[type='checkbox'].ctl-switch::before {
+    width: 22px;
+    height: 22px;
+  }
+
+  input[type='checkbox'].ctl-switch:checked::before {
+    transform: translateX(20px);
+  }
+}

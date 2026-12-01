@@ -1,0 +1,517 @@
+/* Scena: obszar rysunku, podpisy CSS2D, panele HTML (tabela, drzewo), dymek klocka. */
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.stage-view {
+  position: relative;
+  /* własny kontekst warstw: podpisy sceny (mają z-index) nie wychodzą nad paski i panele obok */
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--scene-bg);
+}
+
+.stage-view.is-orbit .stage-canvas {
+  cursor: grab;
+}
+
+.stage-view.is-orbit .stage-canvas:active {
+  cursor: grabbing;
+}
+
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.stage-labels {
+  position: absolute;
+  inset: 0;
+  /* własny kontekst warstw: z-index podpisów (CSS2DRenderer, wg głębokości) nie wychodzi nad panele (z-index 3) */
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.stage-caption {
+  flex: none;
+  /* miejsce na dwa wiersze: scena nie zmienia wysokości, gdy podpis jest raz krótszy, raz dłuższy */
+  min-height: 2.9em;
+  margin: 6px 2px 0;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.stage-caption:empty {
+  display: none;
+}
+
+/* ── podpisy przypięte do punktów sceny ── */
+
+.sl {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.sl-in {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--c-ink);
+  font-size: 13px;
+  line-height: 1.25;
+  transition: opacity 0.15s;
+  /* cienka otoczka w kolorze tła: tekst czytelny także na tle klocków */
+  text-shadow:
+    0 0 3px var(--scene-bg),
+    0 0 3px var(--scene-bg),
+    0 0 2px var(--scene-bg);
+}
+
+/*
+ * Przygaszony podpis (emphasize, wskazany składnik wzoru) ma zostać czytelny. Przy 0,3 kontrast z tłem sceny
+ * wynosił ok. 1,5–1,9:1, tekst ginął. Teraz tekst, niebieski i pomarańczowy mają co najmniej 3:1 w obu motywach
+ * (tests/engine/tokens.test.ts), a podpisy wyróżnione 4,5–15:1 — różnica nadal jest wyraźna.
+ */
+.sl-in.is-dim {
+  opacity: 0.75;
+}
+
+/* wąska scena (telefon): podpisy lekko pomniejszone; przy każdej szerokości nachodzące mniej ważne są ukryte (labelFit.ts) */
+.stage-labels .sl-in {
+  zoom: var(--sl-k, 1);
+}
+
+.sl.sl-clash {
+  visibility: hidden;
+}
+
+:root[data-theme='dark'] .sl-in.is-dim {
+  opacity: 0.55;
+}
+
+.sl-in[data-anchor='left'] {
+  margin-left: 4px;
+}
+
+.sl-in[data-anchor='right'] {
+  margin-right: 4px;
+}
+
+.sl-in[data-anchor='top'] {
+  margin-top: 3px;
+}
+
+.sl-in[data-anchor='bottom'] {
+  margin-bottom: 3px;
+}
+
+.sl-value {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-title {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.sl-muted {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.sl-tick {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-axis-title {
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* ── dymek klocka ── */
+
+.stage-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  max-width: 260px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
+  font-size: 0.86rem;
+  pointer-events: none;
+}
+
+/* ── panele HTML ── */
+
+.stage-overlays {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 60%;
+  max-height: calc(100% - 20px);
+  overflow: auto;
+  pointer-events: none;
+}
+
+.stage-overlays > * {
+  pointer-events: auto;
+}
+
+/* placement: 'corner-left' — lewy górny róg */
+.stage-overlays-left {
+  right: auto;
+  left: 10px;
+  align-items: flex-start;
+}
+
+/* placement: 'bottom' — pas u dołu sceny na pełną szerokość */
+.stage-overlays-bottom {
+  top: auto;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  align-items: stretch;
+  max-width: none;
+  max-height: 45%;
+}
+
+.stage-overlays-bottom .ov-table {
+  width: 100%;
+}
+
+.stage-ov-toggle {
+  display: none;
+}
+
+.stage-overlays:empty {
+  display: none;
+}
+
+.stage-full {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px;
+  overflow: auto;
+  background: var(--scene-bg);
+}
+
+/* komunikat o utracie kontekstu WebGL (stage.ts): nad panelami w rogach */
+.stage-lost {
+  color: var(--ink);
+  text-align: center;
+}
+
+.stage-lost > * {
+  max-width: 32ch;
+}
+
+.ov {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  font-size: 0.86rem;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+}
+
+.ov-full {
+  font-size: 1rem;
+  padding: 14px 18px;
+  box-shadow: none;
+}
+
+.ov-title {
+  margin-bottom: 6px;
+  font-size: 0.86em;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+
+.ov-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-table th,
+.ov-table td {
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  text-align: right;
+}
+
+.ov-table th {
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--panel-2);
+}
+
+.ov-table tbody th {
+  text-align: left;
+}
+
+.ov-table .ov-corner {
+  background: transparent;
+  border-top-color: transparent;
+  border-left-color: transparent;
+}
+
+.ov-cell,
+.tree-node {
+  transition:
+    opacity 0.15s,
+    box-shadow 0.15s;
+}
+
+.ov-cell.is-strong {
+  font-weight: 700;
+}
+
+.ov-cell[data-tag],
+.tree-node[data-tag] {
+  cursor: default;
+}
+
+.ov-cell.is-dim,
+.tree-node.is-dim {
+  opacity: 0.35;
+}
+
+.ov-cell.is-lit,
+.tree-node.is-lit {
+  box-shadow: inset 0 0 0 2px var(--c-highlight);
+}
+
+/* drzewo: korzeń u góry, gałęzie w dół */
+
+.ov-tree,
+.ov-tree ul {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-tree ul {
+  position: relative;
+  padding-top: 16px;
+}
+
+/* pionowa kreska od rodzica w dół */
+.ov-tree ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 16px;
+  border-left: 1px solid var(--ink-muted);
+}
+
+.ov-tree li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 6px 0;
+}
+
+.ov-tree > li {
+  padding-top: 0;
+}
+
+/* pozioma belka nad rodzeństwem i kreska w dół do węzła */
+.ov-tree ul > li::before,
+.ov-tree ul > li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 16px;
+  border-top: 1px solid var(--ink-muted);
+}
+
+.ov-tree ul > li::before {
+  right: 50%;
+}
+
+.ov-tree ul > li::after {
+  left: 50%;
+  border-left: 1px solid var(--ink-muted);
+}
+
+.ov-tree ul > li:first-child::before,
+.ov-tree ul > li:last-child::after {
+  border-top-color: transparent;
+}
+
+.ov-tree ul > li:only-child::before {
+  display: none;
+}
+
+.tree-edge {
+  position: relative;
+  z-index: 1;
+  margin: -12px 0 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink-muted);
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tree-node {
+  --node-color: var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--node-color);
+  border-radius: 6px;
+  background: var(--panel);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.tree-label {
+  font-size: 0.9em;
+}
+
+.tree-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── telefon ── */
+
+/* dymek klocka nie szerszy niż scena */
+.stage-tip {
+  max-width: min(260px, calc(100% - 16px));
+}
+
+@media (max-width: 600px) {
+  /* panele HTML na wąskiej scenie: mniejsze, ale wciąż przewijane we własnej ramce */
+  .stage-overlays {
+    top: 6px;
+    right: 6px;
+    gap: 6px;
+    max-width: 78%;
+    max-height: calc(100% - 12px);
+  }
+
+  .stage-overlays-left {
+    right: auto;
+    left: 6px;
+  }
+
+  /* panele zasłaniałyby wąską scenę: zwinięte pod przyciskiem w prawym górnym rogu (stage.ts) */
+  .stage-view.has-ov .stage-ov-toggle {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--panel);
+  }
+
+  .stage-ov-toggle.is-new::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-orange);
+  }
+
+  .stage-view:not(.ov-open) .stage-overlays {
+    display: none;
+  }
+
+  .stage-view.ov-open .stage-overlays:not(.stage-overlays-bottom) {
+    top: 52px;
+    max-height: calc(100% - 58px);
+  }
+
+  .stage-overlays-bottom {
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+    max-width: none;
+  }
+
+  .ov {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+  }
+
+  .ov-table th,
+  .ov-table td {
+    padding: 3px 6px;
+  }
+
+  .ov-full {
+    padding: 10px 12px;
+    font-size: 0.92rem;
+  }
+
+  .stage-full {
+    padding: 12px;
+  }
+
+  .stage-caption {
+    font-size: 0.86rem;
+  }
+}
+
+/* telefon poziomo: podpis pod sceną w jednym wierszu mniej, żeby scena miała więcej miejsca */
+@media (max-width: 1100px) and (max-height: 560px) and (orientation: landscape) {
+  .stage-caption {
+    margin-top: 4px;
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+}

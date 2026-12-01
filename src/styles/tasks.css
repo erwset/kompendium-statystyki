@@ -1,0 +1,664 @@
+/* Zadania: karta zadania, formularze poszczególnych rodzajów, werdykt, podpowiedzi, pola predykcji. */
+
+.task-detail {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.task-card {
+  max-width: 1100px;
+  padding: 16px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.task-prompt {
+  margin-bottom: 14px;
+  font-size: 1.04rem;
+}
+
+.task-actions {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 12px;
+}
+
+.task-result:empty {
+  display: none;
+}
+
+/* ── opcje wyboru ── */
+
+.task-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.opt:hover {
+  border-color: var(--ink-muted);
+}
+
+.opt:has(input:checked) {
+  border-color: var(--focus);
+  background: var(--ok-bg);
+}
+
+.opt input {
+  margin-top: 3px;
+}
+
+/* ── liczbowe ── */
+
+.task-numeric {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.task-number {
+  width: 230px;
+}
+
+.unit {
+  color: var(--ink-muted);
+}
+
+/* ── kolejność ── */
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: order;
+}
+
+.order-item {
+  counter-increment: order;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  cursor: grab;
+}
+
+.order-item::before {
+  content: counter(order) '.';
+  flex: none;
+  width: 1.6em;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.order-item.is-dragging {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.order-grip {
+  flex: none;
+  color: var(--ink-muted);
+  letter-spacing: -2px;
+  cursor: grab;
+}
+
+.order-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.order-btns {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+/* ── znajdź błąd ── */
+
+.task-context {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+
+.segs {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 1.04rem;
+  line-height: 2.1;
+}
+
+.seg-btn {
+  display: inline;
+  padding: 3px 5px;
+  border: 0;
+  border-bottom: 2px dotted var(--ink-muted);
+  border-radius: 4px 4px 0 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.seg-btn:hover:not(:disabled) {
+  background: var(--panel-2);
+}
+
+/* wskazany fragment: tło, grubsza linia i znaczek — nie sam kolor */
+.seg-btn[aria-pressed='true'] {
+  background: var(--err-bg);
+  border-bottom: 3px solid var(--err);
+  font-weight: 600;
+}
+
+.seg-btn[aria-pressed='true']::after {
+  content: ' ⚑';
+  color: var(--err);
+}
+
+/* ── dobierz metodę ── */
+
+.task-method {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.task-method li {
+  padding-left: 4px;
+}
+
+.method-text {
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ── scena zadania ── */
+
+.task-demo {
+  height: 520px;
+  margin: 12px 0 4px;
+}
+
+.task-live-box {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--ink-muted);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+
+.task-live-box.is-ok {
+  border-left-color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.task-live-box.is-ok .task-live-label::after {
+  content: ' ✓';
+}
+
+.task-live-label {
+  flex: none;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ── werdykt ── */
+
+.result,
+.predict-result {
+  margin: 4px 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left-width: 5px;
+  border-radius: var(--radius);
+  outline: none;
+}
+
+.result.is-ok,
+.predict-result.is-trafione {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.result.is-no,
+.predict-result.is-daleko {
+  border-color: var(--err);
+  background: var(--err-bg);
+}
+
+.result.is-near,
+.predict-result.is-blisko {
+  border-color: var(--ink-muted);
+  background: var(--panel-2);
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.verdict-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.86rem;
+  line-height: 1;
+}
+
+.result.is-ok .verdict,
+.predict-result.is-trafione .verdict {
+  color: var(--ok);
+}
+
+.result.is-no .verdict,
+.predict-result.is-daleko .verdict {
+  color: var(--err);
+}
+
+.result .rich,
+.predict-result .rich {
+  margin-bottom: 6px;
+}
+
+.result-expl,
+.result-solution,
+.result-reasoning {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.result h5,
+.predict-result h4 {
+  margin: 0 0 4px;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.predict-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.predict-compare > div {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.predict-compare dt {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.predict-compare dd {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── podpowiedzi ── */
+
+.hints {
+  margin-top: 12px;
+}
+
+.hints-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.hints-list:empty {
+  display: none;
+}
+
+.hint {
+  padding: 8px 12px;
+  border: 1px dashed var(--ink-muted);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  outline: none;
+}
+
+.hint-name {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ── studium ── */
+
+.study-intro {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+
+.study-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.study-stages .task-card {
+  background: var(--bg);
+}
+
+.study-locked {
+  margin-top: 10px;
+}
+
+.study-summary {
+  margin-top: 12px;
+}
+
+/* ── pola predykcji ── */
+
+.pred {
+  max-width: 520px;
+}
+
+.pred-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pred-num {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pred-number {
+  width: 140px;
+}
+
+.pred-scale {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pred-out {
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pred-scale > span {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* zakres z dwoma uchwytami: dwa suwaki nałożone na wspólny tor */
+.dual {
+  position: relative;
+  height: 28px;
+  margin-top: 4px;
+}
+
+.dual-track {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.dual-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--focus);
+}
+
+.dual-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.dual-input::-webkit-slider-runnable-track {
+  height: 28px;
+  background: none;
+}
+
+.dual-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 5px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+
+.dual-input::-moz-range-track {
+  background: none;
+}
+
+.dual-input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+
+.dual-input:focus-visible {
+  outline: none;
+}
+
+.dual-input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.dual-input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  .task-detail {
+    overflow: visible;
+  }
+
+  .task-demo {
+    height: auto;
+  }
+}
+
+/* ════════════ telefon i tablet ════════════ */
+
+.task-actions {
+  flex-wrap: wrap;
+}
+
+.predict-compare {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* lista pułapek i zadań na telefonie: jeden wiersz przewijany w bok zamiast kilku wierszy kafelków */
+@media (max-width: 600px), (max-width: 1100px) and (max-height: 560px) and (orientation: landscape) {
+  .side-list {
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+  }
+
+  .side-item {
+    flex: 0 0 auto;
+    width: min(240px, 72vw);
+    max-width: none;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .task-card {
+    padding: 12px;
+  }
+
+  .task-number {
+    width: min(230px, 100%);
+  }
+
+  .segs {
+    padding: 10px;
+  }
+
+  .task-method {
+    padding-left: 18px;
+  }
+
+  .order-item {
+    padding: 6px 8px;
+    gap: 8px;
+  }
+
+  .verdict {
+    font-size: 1rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .opt {
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .opt input {
+    margin-top: 0;
+  }
+
+  /* fragmenty do wskazania w tekście: wyższe wiersze, żeby palec trafiał w jeden fragment */
+  .segs {
+    line-height: 2.6;
+  }
+
+  .seg-btn {
+    padding: 6px 5px;
+  }
+
+  .order-item {
+    min-height: 44px;
+  }
+
+  /* zakres z dwoma uchwytami: tor i uchwyty większe pod palec */
+  .dual {
+    height: 44px;
+  }
+
+  .dual-track {
+    top: 18px;
+    height: 8px;
+    border-radius: 4px;
+  }
+
+  .dual-input {
+    height: 44px;
+  }
+
+  .dual-input::-webkit-slider-runnable-track {
+    height: 44px;
+  }
+
+  .dual-input::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    margin-top: 8px;
+  }
+
+  .dual-input::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}

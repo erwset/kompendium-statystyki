@@ -1,0 +1,117 @@
+/**
+ * Lekcja 8.B2 — ściąga (część autora; szablon dopisuje świat bez efektu, założenia i odpowiednik symulacyjny).
+ * Kod Python i SQL to przykłady do skopiowania (Python uruchomiony: scipy 1.18, numpy 2).
+ */
+import { fmtFixed, fmtPct } from '../../engine/format';
+import type { CardSheetSpec } from '../../engine/testCard';
+import { ALPHA, LEVEL, P_HIGH, P_LOW } from './model';
+
+export const sheet: CardSheetSpec = {
+  words: [
+    { name: 'próba bootstrapowa grupy', formula: 'losowanie ze zwracaniem tylu sesji, ile ma grupa', note: 'Osobno w każdej grupie — nigdy z połączonej puli.' },
+    { name: 'różnica z losowania', formula: 'miara(próba po) − miara(próba przed)' },
+    { name: 'przedział percentylowy', formula: `od ${fmtFixed(P_LOW, 1)}. do ${fmtFixed(P_HIGH, 1)}. percentyla różnic z losowań`, note: 'Miejsce percentyla w szeregu = 1 + (liczba losowań − 1) × p / 100.' },
+    { name: 'test z przedziału', formula: `zero poza przedziałem ${fmtPct(LEVEL)} → odrzucamy brak zmiany na poziomie ${fmtPct(ALPHA)}` },
+    { name: 'grupa przesunięta', formula: 'grupa − jej miara + miara wszystkich sesji razem', note: 'Bootstrap z przesunięciem: świat bez różnicy, ale z kształtem i rozrzutem każdej grupy.' },
+    { name: 'wartość p z przesunięcia', formula: '(losowania z |różnicą| ≥ |różnica z danych| + 1) / (losowania + 1)' },
+  ],
+  symbols: [
+    { tex: '\\Delta^*_b = \\theta(Y^*_b) - \\theta(X^*_b)', words: 'różnica miary θ (teta) w b-tym losowaniu: Y* — próba bootstrapowa „po”, X* — „przed”' },
+    { tex: '\\left[\\Delta^*_{(0{,}025)},\\ \\Delta^*_{(0{,}975)}\\right]', words: 'przedział percentylowy: 2,5. i 97,5. percentyl różnic z losowań' },
+  ],
+  english: [
+    { pl: 'bootstrap dwóch prób', en: 'two-sample bootstrap' },
+    { pl: 'bootstrap z przesunięciem', en: 'shifted bootstrap' },
+    { pl: 'przedział percentylowy', en: 'percentile interval' },
+    { pl: 'losowanie ze zwracaniem', en: 'resampling with replacement' },
+    { pl: 'pokrycie przedziału', en: 'coverage' },
+  ],
+  python: [
+    {
+      title: 'Przedział dla różnicy median w scipy',
+      code: [
+        'import numpy as np',
+        'from scipy import stats',
+        '',
+        'rng = np.random.default_rng(7)',
+        'przed = rng.normal(20.0, 3.9, 40)  # w praktyce: średni czas klatki każdej sesji',
+        'po = rng.normal(18.2, 3.9, 40)',
+        '',
+        'def roznica_median(a, b, axis):',
+        '    return np.median(b, axis=axis) - np.median(a, axis=axis)',
+        '',
+        'r = stats.bootstrap((przed, po), roznica_median, vectorized=True,',
+        "                    method='percentile', n_resamples=10_000, rng=rng)",
+        'print(r.confidence_interval)',
+      ].join('\n'),
+      note: "Wydruk: low ≈ −2,21, high ≈ 1,49. scipy losuje osobno w każdej próbie. `method='BCa'` daje przedział z poprawką na przesunięcie i skośność (w lekcji go nie omawiamy).",
+    },
+    {
+      title: 'Ręcznie: przedział i bootstrap z przesunięciem',
+      code: [
+        'import numpy as np',
+        '',
+        'rng = np.random.default_rng(7)',
+        'przed = rng.normal(20.0, 3.9, 40)',
+        'po = rng.normal(18.2, 3.9, 40)',
+        'B = 10_000',
+        '',
+        '# bootstrap dwóch prób: osobno w każdej grupie, w jej liczebności',
+        'i = rng.integers(0, len(przed), (B, len(przed)))',
+        'j = rng.integers(0, len(po), (B, len(po)))',
+        'd = np.median(po[j], axis=1) - np.median(przed[i], axis=1)',
+        'print(np.percentile(d, [2.5, 97.5]))',
+        '',
+        '# bootstrap z przesunięciem: obie grupy do wspólnej mediany',
+        'wynik = np.median(po) - np.median(przed)',
+        'wspolna = np.median(np.concatenate([przed, po]))',
+        'przed0 = przed - np.median(przed) + wspolna',
+        'po0 = po - np.median(po) + wspolna',
+        'd0 = np.median(po0[j], axis=1) - np.median(przed0[i], axis=1)',
+        'p = (np.sum(np.abs(d0) >= abs(wynik)) + 1) / (B + 1)',
+        'print(round(wynik, 2), round(p, 3))',
+      ].join('\n'),
+      note: 'Wydruk: [−2,21 1,49], potem −0,11 0,921. Te same indeksy i, j posłużyły obu pętlom — wolno, bo to tylko wzorce losowania.',
+    },
+  ],
+  sql: [
+    {
+      title: 'Bootstrap „po skrócie” (Poissona) w BigQuery',
+      code: [
+        '-- jedna wartość na sesję; w każdej z 200 replik każda sesja dostaje wagę z rozkładu Poissona(1)',
+        'WITH s AS (',
+        '  SELECT sesja_id, build, sredni_czas_klatki_ms AS ms',
+        '  FROM `projekt.stacja.sesje`',
+        "  WHERE strefa = 'arena' AND build IN ('1.4', '1.5')",
+        '),',
+        'u AS (',
+        '  SELECT s.*, replika,',
+        "    MOD(ABS(FARM_FINGERPRINT(CONCAT(CAST(sesja_id AS STRING), '-', CAST(replika AS STRING)))), 1000000) / 1000000 AS los",
+        '  FROM s CROSS JOIN UNNEST(GENERATE_ARRAY(1, 200)) AS replika',
+        '),',
+        'w AS (',
+        '  SELECT *, CASE WHEN los < 0.3679 THEN 0 WHEN los < 0.7358 THEN 1 WHEN los < 0.9197 THEN 2',
+        '                 WHEN los < 0.9810 THEN 3 WHEN los < 0.9963 THEN 4 ELSE 5 END AS waga',
+        '  FROM u',
+        ')',
+        'SELECT replika,',
+        "  SAFE_DIVIDE(SUM(IF(build = '1.5', waga * ms, 0)), SUM(IF(build = '1.5', waga, 0)))",
+        "  - SAFE_DIVIDE(SUM(IF(build = '1.4', waga * ms, 0)), SUM(IF(build = '1.4', waga, 0))) AS roznica_srednich",
+        'FROM w',
+        'GROUP BY replika;',
+      ].join('\n'),
+      note: 'Progi w CASE to dystrybuanta rozkładu Poissona(1). Średnie ważone liczymy w SQL, percentyle 200 różnic — w Pythonie (np.percentile). Mediana ważona w SQL jest niewygodna: wtedy cały bootstrap w Pythonie.',
+    },
+  ],
+  links: [
+    { label: 'bootstrap i przedział percentylowy', lessonId: '6.8' },
+    { label: 'bootstrap grupowy i kiedy bootstrap zawodzi', lessonId: '6.9' },
+    { label: 'test permutacyjny na danych Areny', lessonId: '7.1' },
+    { label: 'test i przedział to to samo', lessonId: '7.6' },
+    { label: 'brak różnicy to nie dowód braku', lessonId: '7.12' },
+    { label: 'karta testu permutacyjnego', lessonId: '8.B1' },
+    { label: 'test t Welcha', lessonId: '8.B3' },
+    { label: 'różnice percentyli', lessonId: '8.B9' },
+    { label: 'pseudoreplikacja', lessonId: '12.1' },
+  ],
+};
