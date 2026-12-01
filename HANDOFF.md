@@ -1,6 +1,104 @@
-# HANDOFF — wdrożenie pilota kompendium
+# HANDOFF — kompendium statystyki dla telemetrii 3D
 
-Data przekazania: 2026-11-10 (planowanie). **Stan na 2026-11-11: pilot jest zbudowany** — silnik, cztery lekcje, spis treści, słownik, testy. Co zrobiono, odstępstwa od planu i rzeczy niesprawdzone: sekcja 9. Sekcje 0 i 2–6 opisują zadanie sesji wdrożeniowej i zostają jako tło.
+## ZACZNIJ TUTAJ — stan na 2026-12-01
+
+Projekt jest **skończony i opublikowany**. Niżej: co jest, gdzie leży, czego nie robić i co zostało do zrobienia (tylko na prośbę użytkownika). Sekcje 0–10 pod spodem to historia budowy, czytaj je tylko w razie potrzeby.
+
+### Co jest gotowe
+
+- **278 lekcji** w częściach 0–14 i galeria silnika `_demo`. Każda lekcja ma zakładki: Kroki, Piaskownica, Pułapki, Zadania i Ściąga.
+- **Kontrola merytoryczna** (agent Fable): 6 błędów i 62 nieścisłości, wszystkie poprawione. Raport: `docs/KONTROLA-MERYTORYCZNA.md`.
+- **8 narzędzi przekrojowych** w `src/tools/<id>/`, pod adresami `#/narzedzia` i `#/narzedzie/<id>[/<arg>]`: drzewo testów, ściąga wzorów, piaskownica rozkładów, kalkulator liczebności, laboratorium samplera, laboratorium generatorów, powtórki, własne dane.
+- **Wersja na telefon i tablet** (Galaxy S23+, Tab S7 FE), działająca offline jako PWA.
+  - Przegląd wszystkich lekcji w 4 rozmiarach: 0 przepełnień i 0 błędów konsoli.
+  - Szczegóły: `docs/PLAN-MOBILNA.md`, sekcja „Wynik etapu 5”.
+- **Opublikowane:** https://erwset.github.io/kompendium-statystyki/, repozytorium publiczne `erwset/kompendium-statystyki`.
+  - Licencje: `LICENSE` (kod, MIT) i `LICENSE-CONTENT` (treść, CC BY 4.0).
+  - `README.md` jest dla odwiedzających.
+
+### Gdzie co leży
+
+| Co | Gdzie |
+|---|---|
+| Lekcje (dane, sceny, kroki, zadania, ściągi, słowniki) | `src/lessons/<id>/`, spis w `src/lessons/registry.ts`, ładowanie w `src/lessons/loaders.ts` |
+| Silnik (scena Three.js, odtwarzacz kroków, zadania, podpisy, karta testu) | `src/engine/` (podpisy na wąskiej scenie: `labelFit.ts`) |
+| Powłoka (router, spis treści, strona startowa, słownik, narzędzia) | `src/shell/` |
+| Funkcje statystyczne i generator z ziarnem | `src/stats/` (`rng.ts`) |
+| Service worker i manifest | `build/swCore.ts`, `build/swPlugin.ts` (sw.js powstaje przy `vite build`), `public/`, `src/shell/pwa.ts` |
+| Plan całości i specyfikacje | `docs/PLAN.md`, `docs/specs/`, `docs/PISANIE-LEKCJI.md`, `docs/KARTA-TESTU.md` |
+| Testy | `tests/` (lekcje: `tests/lessons/<id>.test.ts`, narzędzia: `tests/narzedzia/`, silnik: `tests/engine/`) |
+| Skrypty workflow, lokalne i nieśledzone | `.check/workflow/kompendium-produkcja-2.js`, `.check/workflow/narzedzia-mobilna.js` |
+| Przegląd układu w przeglądarce | `.check/sweep.js` |
+
+### Uruchamianie
+
+- `npm run dev`: http://localhost:5183. Konfiguracja podglądu `kompendium-statystyki` jest w `../.claude/launch.json`.
+- Podgląd zbudowanej wersji (offline, service worker): `npm run build`, potem konfiguracja `kompendium-statystyki-offline` (port 5184).
+- `start.bat` uruchamia aplikację lokalnie. `start-telefon.bat` buduje ją i udostępnia w Wi‑Fi na porcie 5184. Przez http w sieci domowej aplikacja nie instaluje się offline, bo service worker wymaga https albo localhost.
+
+### NIE RÓB TEGO
+
+1. **Nie uruchamiaj pełnego zestawu testów** (`npm test` / `npx vitest run`, ok. 16 tys. testów). Dwa razy wywołał BSOD na laptopie użytkownika.
+   - Uruchamiaj tylko pliki dotknięte zmianą: `npx vitest run --maxWorkers=1 tests/<ścieżki>`, do tego `npx tsc --noEmit`.
+   - Skrypty w `.check/workflow/` mają w promptach „pełne testy”. Przed ponownym użyciem trzeba to zmienić.
+2. **Historia git jest jedna i publiczna** (od 2026-12-01 lokalna `main` = `origin/main`; dawnych ok. 455 commitów na życzenie użytkownika usunięto). Commituj jako `erwset` z adresem noreply GitHuba, nie jako „Ernest”.
+3. **Push to publikacja publiczna.** Wypychaj tylko wtedy, gdy użytkownik o to prosi.
+4. Projekt leży w `D:Projectskompendium-statystyki` (wcześniej `E:Analitykakompendium-statystykikompendium-statystyki`). Pracuj tylko w folderze projektu.
+5. Bez `Math.random()` (tylko `src/stats/rng.ts`), bez liczb wpisanych na sztywno na ekranie i bez nowych zależności. Teksty po polsku, z przecinkiem dziesiętnym, wzory najpierw słownie. Pozostałe zasady są w `CLAUDE.md`.
+
+### Aktualizacja opublikowanej strony (na prośbę użytkownika)
+
+```
+git commit -am "Aktualizacja: …"
+git push                     # GitHub Actions buduje i publikuje (ok. 1 min)
+```
+
+- Budowanie: `.github/workflows/pages.yml` (npm ci → npm run build → Pages), bez testów w CI.
+- Telefony z zainstalowaną aplikacją dostaną pasek „Jest nowa wersja — Odśwież”.
+- Lokalny `git config user.name` to `erwset`, a e‑mail to adres noreply GitHuba. Nie zmieniaj tego.
+
+### Praca z agentami (jeśli użytkownik zleci większą robotę)
+
+- Pilnuj limitów: 5-godzinnego i tygodniowego (`get_usage`). Przy 99% któregokolwiek zatrzymaj pracę i wznów po odnowieniu limitu.
+- Najwyżej 8 agentów naraz, Opus. W promptach zakazuj agentom uruchamiania własnych pomocników (forków).
+- Agent Fable z effort high zużywa ok. 5–7% limitu 5-godzinnego na minutę przy 8 agentach.
+- Na czas długiej pracy blokuj usypianie laptopa: proces z `SetThreadExecutionState`, wyłączony po pracy.
+- Przegląd układu w przeglądarce:
+  - na serwerze deweloperskim: `await import('/.check/sweep.js')`, potem `__runSweep('S384', await __allHashes())`;
+  - aplikacja Claude zdejmuje emulację rozmiaru okna po końcu tury, więc cały przegląd trzeba zrobić w jednej turze (czekać przez `javascript_tool`, po ok. 43 s na wywołanie).
+
+### Użytkownik
+
+- Odpowiadaj po polsku, krótko.
+- Użytkownik nie chce list kontrolnych do ręcznego testowania: wystarcza Twoja weryfikacja.
+- Przy zamykaniu spraw: „nie komplikuj”, czyli szybko i bez rozbudowanych procedur.
+- Profil nauki (wzory słowne, krok po kroku, przykłady z telemetrii 3D) opisują `CLAUDE.md` i `docs/PLAN.md`.
+
+### Co zostało (opcjonalne, tylko na prośbę użytkownika)
+
+- **107 sugestii** z kontroli merytorycznej: `docs/KONTROLA-MERYTORYCZNA.md` i `docs/kontrola-merytoryczna/grupa-*.md`.
+- **Pełny audyt bezpieczeństwa** z etapu 7 `docs/PLAN-MOBILNA.md`. Użytkownik go pominął; przed publikacją był tylko szybki skan danych wrażliwych, czysty. Zakres:
+  - polityka treści (CSP) w `index.html`;
+  - przegląd `innerHTML`;
+  - `npm audit`;
+  - ustawienia repozytorium: push protection, Dependabot, ochrona gałęzi.
+- **GitHub Actions:** ostrzeżenie o wycofywaniu Node 20 w `actions/*@v4/v5`. Działa, ale warto podbić wersje akcji, gdy wyjdą nowsze.
+- **Życzenia do szablonu karty testu** (`src/engine/testCard`):
+  - napis „p = < 0,001” (`nullScene.ts:112`, `simulation.ts:90`);
+  - nazwa jednostki symulacji (tasowania, losowania) w ściądze i we wzorze p;
+  - `breakAssumptionTask` zawsze startuje od `values[0]`.
+  - Szczegóły: sekcja 10.6.
+- **Specyfikacje do poprawy:** 8.H3 (17% → ok. 13% fałszywych alarmów) i 14.19 („efekt uczenia się” → „efekt oswajania się”).
+- **Testy czasowe**, które pod obciążeniem przekraczały limit (na wolnym komputerze przechodzą): 8.F2, 8.G6, 4.18, 5.6, 7.10.
+- **Wydajność:** propozycje z raportu agenta „dotyk”:
+  - `demoView.recompute` liczyć kawałkami, jeśli na tablecie `init` przekracza ok. 200 ms;
+  - `stepsView` przebudowuje kropki kroków przy każdym kroku.
+- **Paczka offline na Windows (ZIP)** albo APK: opisane w `docs/PLAN-MOBILNA.md`; użytkownik o nie nie prosił.
+
+---
+
+
+_Historia budowy (od pilota)._ Data przekazania: 2026-11-10 (planowanie). **Stan na 2026-11-11: pilot jest zbudowany** — silnik, cztery lekcje, spis treści, słownik, testy. Co zrobiono, odstępstwa od planu i rzeczy niesprawdzone: sekcja 9. Sekcje 0 i 2–6 opisują zadanie sesji wdrożeniowej i zostają jako tło.
 
 ## 0. Jak zacząć
 
@@ -426,7 +524,14 @@ Po awarii komputera: przeszukać `src`, `tests`, `docs` pod kątem plików pusty
     - service worker: `ignoreVary` w `cache.match` (bez tego offline nie wczytywały się lekcje), wersja pamięci obejmuje też logikę workera; test offline na zbudowanej wersji (port 5184, konfiguracja `kompendium-statystyki-offline` w `../.claude/launch.json`) przeszedł;
     - strona startowa: zdanie o „wyszarzonych, niezbudowanych lekcjach” zastąpione liczbą części liczoną z rejestru.
   - **2026-12-01: pełny `npx vitest run` dwa razy wywołał BSOD — nie uruchamiać całości** (zasada dopisana do CLAUDE.md). Po ostatnich zmianach: testy plików dotkniętych zmianą (mobile-layout, labelFit, build, shell: 129 zielonych, jeden wątek) i tsc czyste; ostatni pełny przebieg (agent wpinający, przed moimi poprawkami): 16 211 zielonych.
-  - Próby na prawdziwym S23+ / Tab S7 FE użytkownik uznał za zbędne („wystarczy, że ty sprawdziłeś”). `start-telefon.bat` zostaje do podglądu w Wi‑Fi. Zostaje: publikacja (etap 6) i audyt przed pierwszym wysłaniem (etap 7) — tylko za zgodą użytkownika.
+  - Próby na prawdziwym S23+ / Tab S7 FE użytkownik uznał za zbędne („wystarczy, że ty sprawdziłeś”). `start-telefon.bat` zostaje do podglądu w Wi‑Fi.
+- **2026-12-01 08:15 — OPUBLIKOWANE** (zgoda użytkownika: „Tak, publikuj”, „sprawdź szybko i wrzucaj”).
+  - Strona: https://erwset.github.io/kompendium-statystyki/ · repozytorium publiczne `erwset/kompendium-statystyki`.
+  - Szybki skan przed wysłaniem: brak kluczy/tokenów/.env, brak e‑maili i nazwy konta w plikach, SQL tylko `projekt.stacja.*`; jedyne ścieżki z dysku to `E:\Analityka\…` w CLAUDE.md, HANDOFF.md i docs/PLAN.md (bez danych osobowych). Pełnego audytu z etapu 7 (CSP, przegląd innerHTML, ustawienia repo) użytkownik nie chciał („nie komplikuj”).
+  - Historia: stara, pełna historia (ok. 455 commitów, autor „Ernest”) została usunięta 2026-12-01 na prośbę użytkownika. Zostały commity z `publikacja` (jeden commit, autor `erwset`, adres noreply) i jeden commit aktualizacyjny; gałąź `publikacja` przemianowano na `main`.
+  - Budowanie: `.github/workflows/pages.yml` (npm ci → npm run build → Pages), bez testów w CI.
+  - **Aktualizacja strony:** zwykły commit na `main` i `git push`. Telefony dostaną pasek „Jest nowa wersja”.
+  - Licencje: `LICENSE` (MIT, kod), `LICENSE-CONTENT` (CC BY 4.0, treść); `README.md` dla odwiedzających.
   - Potem w kolejce: narzędzia przekrojowe, wersja mobilna i publikacja (`docs/PLAN-MOBILNA.md`, z audytem bezpieczeństwa na końcu).
 - **Wznowienie:** te same skrypty z `resumeFromRunId` (zakończeni agenci wracają z pamięci podręcznej): produkcja `wf_6a69e505-c79` (argumenty `label: 'część 1'`, `batchSize: 5`, `limit: 2`, lista 1.1–1.16), fala B `wf_a8ba88c9-07f` (`{wave:'B', limit:1}`), specyfikacje `wf_11a12f6c-a83` (`{limit:1}`). Przedtem pętla zapisu co 10 minut.
 - **Odłożone z kontroli części 2:**
