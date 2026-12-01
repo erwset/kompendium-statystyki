@@ -43,7 +43,7 @@ Projekt jest **skończony i opublikowany**. Niżej: co jest, gdzie leży, czego 
    - Skrypty w `.check/workflow/` mają w promptach „pełne testy”. Przed ponownym użyciem trzeba to zmienić.
 2. **Historia git jest jedna i publiczna** (od 2026-12-01 lokalna `main` = `origin/main`; dawnych ok. 455 commitów na życzenie użytkownika usunięto). Commituj jako `erwset` z adresem noreply GitHuba, nie jako „Ernest”.
 3. **Push to publikacja publiczna.** Wypychaj tylko wtedy, gdy użytkownik o to prosi.
-4. Projekt leży w `D:Projectskompendium-statystyki` (wcześniej `E:Analitykakompendium-statystykikompendium-statystyki`). Pracuj tylko w folderze projektu.
+4. Projekt leży w `E:\Projects\kompendium-statystyki` (wcześniej `E:\Analityka\kompendium-statystyki\kompendium-statystyki`). Pracuj tylko w folderze projektu.
 5. Bez `Math.random()` (tylko `src/stats/rng.ts`), bez liczb wpisanych na sztywno na ekranie i bez nowych zależności. Teksty po polsku, z przecinkiem dziesiętnym, wzory najpierw słownie. Pozostałe zasady są w `CLAUDE.md`.
 
 ### Aktualizacja opublikowanej strony (na prośbę użytkownika)
